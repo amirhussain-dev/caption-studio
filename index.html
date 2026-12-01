@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Edit, synchronize, and export subtitles with a local video preview.">
+<title>Caption Studio | Amir Hussain</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="captions.js"></script><script defer src="studio.js"></script>
+</head>
+<body>
+<header class="appbar"><a class="brand" href="#"><span class="brand-icon" aria-hidden="true">CC</span><span>Caption Studio<span class="byline">by Amir Hussain</span></span></a>
+<div class="top-actions"><label class="control" for="media-file">Open video</label><label class="control" for="caption-file">Import SRT / VTT</label><button id="export-srt" class="primary" type="button">Export SRT</button><button id="export-vtt" class="control" type="button">Export VTT</button></div>
+<input class="visually-hidden" type="file" id="media-file" aria-label="Open video" accept="video/*,.mkv,.mov"><input class="visually-hidden" type="file" id="caption-file" aria-label="Import subtitles" accept=".srt,.vtt,text/vtt">
+</header>
+<main>
+<section class="intro"><h1>Subtitle editor</h1><p>Sync captions to your video, check readability, and export them for publishing.</p></section>
+<p id="notice" class="notice" role="status">Open a video, import subtitles, or start with an empty track. Video stays on this device.</p>
+<div class="workspace">
+<section class="panel monitor" aria-labelledby="preview-heading">
+<div class="panel-top"><h2 id="preview-heading">Preview</h2><span id="source-name">No video open</span></div>
+<div class="screen" id="screen"><video id="media" playsinline preload="metadata" aria-label="Video preview"></video>
+<div class="blank" id="blank"><div aria-hidden="true" class="screen-mark"><span></span><span></span><span></span></div><strong>Open a video</strong><span>or use the timeline to review captions.</span></div>
+<div class="caption-overlay" id="overlay" aria-live="off" hidden><span id="overlay-text"></span></div></div>
+<div class="transport">
+<button class="control transport-button" id="play" type="button" aria-label="Play" title="Play / pause (Space)">▶</button>
+<output id="play-time">00:00:00.000</output><input id="seek" type="range" min="0" max="10000" step="1" value="0" aria-label="Timeline playhead in milliseconds">
+<output id="track-end">00:00:10.000</output>
+</div>
+<div id="timeline" aria-label="Caption timeline"><div id="cue-track"></div><div id="playhead" aria-hidden="true"></div></div>
+<div class="legend"><span><i></i> Captions</span><span><i class="selected-legend"></i> Selected</span><button class="subtle" id="loop" type="button" aria-pressed="false">Loop selected cue</button></div>
+</section>
+<section class="panel editor" aria-labelledby="edit-heading">
+<div class="panel-top"><h2 id="edit-heading">Cue editor</h2><button id="new-cue" class="control small" type="button">Add cue</button></div>
+<form id="edit-form">
+<label for="cue-text">Caption text</label><textarea id="cue-text" rows="4" maxlength="4000" placeholder="Type what the viewer should read…" required></textarea>
+<div id="reading" class="secondary-text">Reading speed will appear here.</div>
+<div class="time-fields">
+<div><label for="start">Start time</label><input id="start" value="00:00:00.000" required><button class="subtle" id="mark-in" type="button">Set to playhead</button></div>
+<div><label for="end">End time</label><input id="end" value="00:00:02.000" required><button class="subtle" id="mark-out" type="button">Set to playhead</button></div>
+</div>
+<div class="edit-actions"><button class="primary" id="save" type="submit">Save cue</button><button class="control" id="split" type="button">Split at playhead</button><button class="subtle danger" id="delete" type="button">Delete</button></div>
+</form>
+<details><summary>Track timing</summary><form id="shift-form" class="shift"><label for="shift">Shift all cues by milliseconds</label><div><input type="number" id="shift" step="1" min="-36000000" max="36000000" required placeholder="e.g. -250"><button class="control" type="submit">Apply offset</button></div></form></details>
+</section>
+<section class="panel cues" aria-labelledby="cue-heading"><div class="panel-top"><h2 id="cue-heading">Caption track</h2><span id="cue-count">0 cues</span></div>
+<div class="cues-tools"><input type="search" id="search" placeholder="Search captions" aria-label="Search captions"><label class="issue-filter"><input type="checkbox" id="issues-only">Issues only</label></div>
+<div id="cue-list"></div>
+<div class="empty" id="empty"><p>This track is empty. Import a subtitle file or add your first cue.</p><button type="button" class="control small" id="sample">Load sample captions</button></div>
+</section>
+</div>
+</main>
+<footer><span>Space · Play / pause</span><span>Browser-local project storage</span><a href="https://github.com/amirhussain-dev">Amir Hussain on GitHub</a></footer>
+</body></html>
