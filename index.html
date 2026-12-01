@@ -2,24 +2,43 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Edit, synchronize, and export subtitles with a local video preview.">
-<title>Caption Studio | Amir Hussain</title>
+<meta name="description" content="Generate timed subtitles from video or audio with local Whisper transcription, then review and export SRT or VTT.">
+<title>Caption Studio | AI Subtitle Generator</title>
 <link rel="stylesheet" href="styles.css">
 <script defer src="captions.js"></script><script defer src="studio.js"></script>
+<script defer src="ai-cues.js"></script>
+<script defer src="audio.js"></script>
+<script defer src="ai.js"></script>
 </head>
 <body>
 <header class="appbar"><a class="brand" href="#"><span class="brand-icon" aria-hidden="true">CC</span><span>Caption Studio<span class="byline">by Amir Hussain</span></span></a>
-<div class="top-actions"><label class="control" for="media-file">Open video</label><label class="control" for="caption-file">Import SRT / VTT</label><button id="export-srt" class="primary" type="button">Export SRT</button><button id="export-vtt" class="control" type="button">Export VTT</button></div>
-<input class="visually-hidden" type="file" id="media-file" aria-label="Open video" accept="video/*,.mkv,.mov"><input class="visually-hidden" type="file" id="caption-file" aria-label="Import subtitles" accept=".srt,.vtt,text/vtt">
+<div class="top-actions"><label class="control" for="media-file">Open media</label><label class="control" for="caption-file">Import SRT / VTT</label><button id="export-srt" class="primary" type="button">Export SRT</button><button id="export-vtt" class="control" type="button">Export VTT</button></div>
+<input class="visually-hidden" type="file" id="media-file" aria-label="Open video or audio" accept="video/*,audio/*,.mkv,.mov,.m4a,.flac,.aac"><input class="visually-hidden" type="file" id="caption-file" aria-label="Import subtitles" accept=".srt,.vtt,text/vtt">
 </header>
 <main>
-<section class="intro"><h1>Subtitle editor</h1><p>Sync captions to your video, check readability, and export them for publishing.</p></section>
-<p id="notice" class="notice" role="status">Open a video, import subtitles, or start with an empty track. Video stays on this device.</p>
+<section class="intro"><h1>AI subtitle generator</h1><p>Turn spoken audio into timed subtitles. Review the captions and export SRT or VTT.</p></section>
+<section class="panel generator" aria-labelledby="ai-title">
+<div><h2 id="ai-title">Generate subtitles</h2><p>Whisper runs in your browser. The first use downloads the model. Your recording stays on this device.</p></div>
+<div class="generator-controls">
+<div class="source-choice"><button class="control" type="button" id="ai-open">Choose video or audio</button><span id="ai-source">No file selected</span></div>
+<label for="language">Spoken language<select id="language">
+<option value="auto">Auto-detect</option><option value="en">English</option><option value="hi">Hindi</option>
+<option value="bn">Bengali</option><option value="ur">Urdu</option><option value="ta">Tamil</option>
+<option value="te">Telugu</option><option value="ar">Arabic</option><option value="fr">French</option>
+<option value="de">German</option><option value="es">Spanish</option><option value="pt">Portuguese</option>
+</select></label>
+<button class="primary" type="button" id="generate" disabled>Generate with AI</button>
+<button class="control" type="button" id="cancel-ai" hidden>Cancel</button>
+</div>
+<p id="ai-status" class="notice" role="status">Choose a recording up to 20 minutes and 200 MiB.</p>
+<progress id="ai-progress" max="100" aria-label="Subtitle generation progress" hidden></progress>
+</section>
+<p id="notice" class="notice" role="status">Import an existing subtitle file or review generated captions below.</p>
 <div class="workspace">
 <section class="panel monitor" aria-labelledby="preview-heading">
 <div class="panel-top"><h2 id="preview-heading">Preview</h2><span id="source-name">No video open</span></div>
 <div class="screen" id="screen"><video id="media" playsinline preload="metadata" aria-label="Video preview"></video>
-<div class="blank" id="blank"><div aria-hidden="true" class="screen-mark"><span></span><span></span><span></span></div><strong>Open a video</strong><span>or use the timeline to review captions.</span></div>
+<div class="blank" id="blank"><div aria-hidden="true" class="screen-mark"><span></span><span></span><span></span></div><strong>Open video or audio</strong><span>or use the timeline to review captions.</span></div>
 <div class="caption-overlay" id="overlay" aria-live="off" hidden><span id="overlay-text"></span></div></div>
 <div class="transport">
 <button class="control transport-button" id="play" type="button" aria-label="Play" title="Play / pause (Space)">▶</button>

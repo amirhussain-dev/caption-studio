@@ -15,7 +15,7 @@ let selectedId = null;
 let playhead = 0;
 let trackEnd = 10000;
 let videoEnd = 0;
-let videoUrl;
+let videoUrl, openedMedia;
 let frame = 0;
 let startedAt = 0;
 let startingPosition = 0;
@@ -259,6 +259,7 @@ $("media-file").addEventListener("change", (event) => {
   const file = event.target.files[0];
   event.target.value = "";
   if (!file) return;
+  openedMedia = file;
   stop();
   if (videoUrl) URL.revokeObjectURL(videoUrl);
   videoEnd = 0;
@@ -278,7 +279,7 @@ $("media-file").addEventListener("change", (event) => {
     $("source-name").textContent = file.name;
     drawTrack();
     seek(0);
-    message("Video ready. Create or import captions to sync them.");
+    message("Media ready. Generate or import captions, then review them here.");
   };
   media.onerror = () => {
     if (objectUrl !== videoUrl) return;
@@ -287,7 +288,7 @@ $("media-file").addEventListener("change", (event) => {
     $("blank").hidden = false;
     $("source-name").textContent = "Video unavailable";
     drawTrack();
-    message("This browser cannot open that video. Try an H.264 MP4.", true);
+    message("This browser cannot preview the recording. AI generation can still try to read its audio.", true);
   };
   media.src = objectUrl;
 });
@@ -412,3 +413,17 @@ $("issues-only").addEventListener("change", drawList);
 fillForm(cues[0]);
 drawTrack();
 if (cues.length) message("Restored " + cues.length + " saved cues. Open your video to preview them.");
+
+const CaptionStudio = {
+  source: () => openedMedia,
+  useGenerated(drafts) {
+    const valid = Array.isArray(drafts) ? Captions.sort(drafts.filter(Captions.validCue)).slice(0, Captions.MAX_CUES) : [];
+    if (!valid.length || !canDiscard()) return 0;
+    if (cues.length && !confirm("Replace this track with " + valid.length + " generated captions?")) return 0;
+    cues = valid.map((cue) => ({ ...cue, id: id() }));
+    fillForm(cues[0]);
+    saveProject("AI captions generated.");
+    seek(cues[0].start);
+    return cues.length;
+  }
+};
